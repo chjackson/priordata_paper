@@ -57,11 +57,12 @@ library(targets)
 tar_load(c(fig_dag, fig_dag_pred))
 ```
 
-\newcommand{\bpsi}{{\boldsymbol{\psi}}}
-\newcommand{\btheta}{{\boldsymbol{\theta}}}
-\newcommand{\bbeta}{\boldsymbol{\beta}}
-\newcommand{\bgamma}{\boldsymbol{\gamma}}
-\newcommand{\blambda}{\boldsymbol{\lambda}}
+\urlstyle{tt}
+\newcommand{\bpsi}{{\symbfit{\psi}}}
+\newcommand{\btheta}{{\symbfit{\theta}}}
+\newcommand{\bbeta}{\symbfit{\beta}}
+\newcommand{\bgamma}{\symbfit{\gamma}}
+\newcommand{\blambda}{\symbfit{\lambda}}
 \newcommand{\x}{{\mathbf{x}}}
 \newcommand{\y}{{\mathbf{y}}}
 \newcommand{\z}{{\mathbf{z}}}
@@ -314,6 +315,13 @@ distribution as $\y$, just that the parameters of the model generating
 $\x$ are some function of $\btheta$.  Since $\y$ is simple,
 determining the posterior $p(\btheta|\x,\y)$ will be not much more
 difficult than obtaining $p(\btheta|\x)$.
+
+There may be more than one quantity $\phi$ in the model informed by
+elicited judgements.  In these cases, we assume that different
+quantities are informed by distinct sources of expert knowledge
+(e.g. observations of different individuals, or elicited distributions
+that are uncorrelated). The corresponding prior datasets $\y$ are then
+conditionally independent given $\btheta$.
 	
 ![Directed acyclic graph for an analysis with prior data where we elicit a predictive distribution, so that the prior data $\y$ gives information about a predicted value $\phi$ of an observation from a distribution with parameters $\mu,\sigma$.](figures/dag_pred.pdf){#fig-dag-pred}
 
@@ -388,7 +396,7 @@ improper uniform $p_v(\btheta)$ on $\btheta=(\mu,1/\sigma^2)$, the
 same reasoning as in the known-variance case would imply setting
 $\overline{y}$ to equal the elicited mean, and $\sigma^2/n$ to equal
 the elicited variance.  Note that we are free to choose $\y$ to arise
-from any sampling model governed by $\phi, e.g. $y_i
+from any sampling model governed by $\phi$, e.g. $y_i
 \stackrel{i.i.d.}{\sim} N(\phi,\sigma^2=1)$ which implies
 $\overline{y} \sim N(\phi,1/n)$.  This fully defines the data $\x$,
 $\y$, and the hierarchical model (@fig-dag-pred) used to analyse it,
@@ -405,7 +413,7 @@ for the prior data $\y$, and show how it would be obtained
 analytically in the simplest situations.  In general, however, the
 expert's distribution $p_e(\phi)$ and the prior $p_v(\phi)$ will not
 be from the same conjugate family.  Numerical methods or
-approximations are then needed to determine $\y$.
+approximations are then needed to determine $\y$.  
 
 Sometimes $p_e(\phi)$ would be given as a full probability
 distribution, for example as a result of a formal structured
@@ -430,29 +438,31 @@ through conjugate updating.
 
     (a) obtain summaries of the posterior $p_v(\phi|\y^*)$ from a Bayesian combination of this dataset with the vague prior $p_v()$.
 
-    (b) compute a ``loss" that measures the closeness of $p_v(\phi|\y)$ to $p_e(\phi)$.
+    (b) compute a ``loss" that measures the closeness of these summaries $p_v(\phi|\y)$ to summaries of the elicited $p_e(\phi)$.
 
-    Therefore we can search for the $\y$ that minimises this loss, starting from $\y=\y_0$.
+    Therefore we can search for the $\y$ that minimises this loss.
 
+If there are multiple quantities of interest informed by distinct
+sources of knowledge, the prior datasets are conditionally
+independent, so the $\y$ for each can be derived separately.
 
 ### Posterior updating by importance sampling 
 
-The posterior computation in part (2)(a) can be done with importance sampling.
-
-Temporarily denoting the posterior density as $p$ and the prior $p_v$
-as $q$, this uses the relation $E_p[h(\phi)] = E_q [ w(\phi) h(\phi)
+The posterior computation in part 2(a) can be done with importance sampling.
+Temporarily using $p$ and $q$ to denote the posterior and prior density respectively, 
+this uses the relation $E_p[h(\phi)] = E_q [ w(\phi) h(\phi)
 ]$, where the importance weight $w(\phi) = p(\phi) / q(\phi)$ is the
-normalised likelihood of $\y$, $l(\y | \phi) / \int_\phi(l(\y |
-\phi))$.
+normalised likelihood of $\y$, $l(\y | \phi) / \int_\phi l(\y |
+\phi)$.
 
-Specifically, we estimate the posterior probability $F(k) = Pr(\phi <
-k)$, by taking $h(\phi) = I(\phi < k)$ and estimating its expectation as
+Specifically, we estimate the posterior probability $F(c) = Pr(\phi <
+c)$, by taking $h(\phi) = I(\phi < c)$ and estimating its expectation as
 
-$$\hat{F}(k) = \sum_r w_r I(\phi_r < k), \quad \text{with} \quad w_r = l(\y | \phi_r) / \sum_s l(\y | \phi_s)$$
+$$\hat{F}(c) = \sum_r w_r I(\phi_r < c), \quad \text{with} \quad w_r = l(\y | \phi_r) / \sum_s l(\y | \phi_s)$$
 
 When $\phi$ is an event probability, so that $\y=(y,n)$, the
 likelihood is simply the probability mass of a Binomial$(n,\phi)$ at
-$\y$.  When $\phi$ is a mean of a continuous quantity, so that
+$y$.  When $\phi$ is a mean of a continuous quantity, so that
 $\y=(\overline{y},se)$, the likelihood is the PDF of a $N(\phi,se^2)$
 at $\overline{y}$.
 
@@ -463,7 +473,7 @@ where the prior data $\y$ are weakly but not strongly
 informative. Theoretically, the importance weights will have a finite
 variance, since the (binomial or normal) likelihood is bounded above.
 
-The Monte Carlo error of $\hat{F}(k)$ can be quantified
+The Monte Carlo error of $\hat{F}(c)$ can be quantified
 straightforwardly by bootstrapping or redrawing the sample
 $\phi_1,\ldots,\phi_R$, or a delta method approximation to this.  The
 $\hat{k}$ diagnostic from @vehtari2024pareto can also be used to check
@@ -473,7 +483,7 @@ the effective sample size.
 
 ### Optimising loss compared to elicited quantities
 
-In part (2)(b), if we are given $p_e(\phi)$ in terms of quantiles and
+In part 2(b), if we are given $p_e(\phi)$ in terms of quantiles and
 values of the probability distribution function at these quantiles, we
 define the loss as (similar to @shelfmanual) the mean absolute
 difference between the elicited and proposed probabilities, summed
@@ -484,7 +494,7 @@ $$\frac{1}{m}\sum_{i=1}^m | P_{v|\y}(u_i) - P_{e}(u_i) |$$
 where $P_{v|\y}(u)$ denotes the CDF $P(\phi < u)$ implied by
 $p_v(\phi|\y)$, and $P_{e}()$ is the elicited CDF.  If $p_e()$ is
 given as a full distribution, then Cramèr-von Mises or similar losses
-may be used (as in e.g. @manderson2026translating).
+could be used (as in e.g. @manderson2026translating).
 
 Recall that we restrict $\y$ to comprise a binomial count and
 denominator (when $\phi$ is a probability), or the empirical mean and
@@ -709,9 +719,11 @@ heterogeneity between individuals.
 
 To introduce knowledge about the plausible growth curves for some
 population, we will suppose we have elicited the between-person
-distribution of height at five different ages.  These are taken from
-data used in @manderson2026translating (after @hartmann2020flexible).
-Quantiles of this elicited distribution are illustrated in @fig-height-vague-priors.
+distribution of height at five different ages (independently for
+different ages, see the Discussion).  These are taken from data used
+in @manderson2026translating (after @hartmann2020flexible).  Quantiles
+of this elicited distribution are illustrated in
+@fig-height-vague-priors.
 
 
 
@@ -868,22 +880,12 @@ Computation is generally simple. We avoid the problems of non-identifiability th
 
 Priors in Bayesian models can serve different purposes, e.g. as a way of specifying relevant background information, or for stabilising computation (@gelman2020bayesian).  Either way, we hope that the use of "prior data" can be a helpful addition to the Bayesian toolkit. 
 
-<!-- 
-Generalized Bayesian inference ref Bissiri 
-alternative way of including expert on derived quantities, an 
-Would Bissiri method be a more general way of including dists on outputs. 
-As done by Cooney and White for survival probabilities and survival extrapolation
-loss between predicted phi and elicited distribution for phi 
-does "generalised Bayes" interpretation make sense - it is about misspecification
-of the likelihood.   expert thing is data 
-pars connected to observations through losses not liks.  
-here the obs is the expert dist.   fit of model to this is 
---> 
+An R package `priordata`, implementing the procedures to derive the prior data, is provided at <https://chjackson.github.io/priordata>, with full documentation and worked examples.   Code based on this package to fully reproduce the analyses in this paper is provided at <https://github.com/chjackson/priordata_paper>.
 
 
-<!-- Acknowledgement: David P, Craig, grants --> 
+### Acknowledgements
 
-An R package `priordata`, implementing the procedures to derive the prior data, is provided at (https://chjackson.github.io/priordata), with full documentation and worked examples.   Code based on this package to fully reproduce the analyses in this paper is provided at (https://github.com/chjackson/priordata_paper).
+CJ was supported by the MRC, programme grant code MC_UU_00040/4.  ROB'S FUNDING?  The authors thank David Pascall and Craig Dunipace for helpful conversations.
 
 
 

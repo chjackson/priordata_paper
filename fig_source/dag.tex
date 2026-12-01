@@ -1,0 +1,20 @@
+% DAG for a model with prior data (fig-dag in main.qmd).
+% Compile alone with: pdflatex dag.tex   (from this directory)
+\documentclass[tikz,border=1pt]{standalone}
+\input{tikz_preamble}
+\begin{document}
+\begin{tikzpicture}[]
+
+\node[unknown] (theta) {$\btheta$};
+\node[data] at ($(theta) + (-30:2cm)$) (x) {$\x$};
+\node[unknown] at ($(theta) + (30:2cm)$) (phi) {$\phi$};
+\node[data, right=of phi] (y) {$\y$};
+\node[left=of theta] (pv) {$p_v(\btheta)$};
+
+\draw[->] ($(pv.east)$)  to ($(theta.west)$);
+\draw[->] ($(theta.east)$)  to ($(x.west)$);
+\draw[->] ($(theta.east)$)  to ($(phi.west)$);
+\draw[->] ($(phi.east)$)  to ($(y.west)$);
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,22 @@
+% DAG for prior data on a predicted observation (fig-dag-pred in main.qmd).
+% Compile alone with: pdflatex dag_pred.tex   (from this directory)
+\documentclass[tikz,border=1pt]{standalone}
+\input{tikz_preamble}
+\begin{document}
+\begin{tikzpicture}[]
+
+\node[unknown] (theta) {$\btheta$};
+\node[data] at ($(theta) + (-30:2cm)$) (x) {$\x$};
+\node[unknown] at ($(theta) + (30:2cm)$) (mu) {$\mu,\sigma$};
+\node[unknown, right=of mu] (phi) {$\phi$};
+\node[data, right=of phi] (y) {$\y$};
+\node[left=of theta] (pv) {$p_v(\btheta)$};
+
+\draw[->] ($(pv.east)$)  to ($(theta.west)$);
+\draw[->] ($(theta.east)$)  to ($(x.west)$);
+\draw[->] ($(theta.east)$)  to ($(mu.west)$);
+\draw[->] ($(mu.east)$)  to ($(phi.west)$);
+\draw[->] ($(phi.east)$)  to ($(y.west)$);
+
+\end{tikzpicture}
+\end{document}

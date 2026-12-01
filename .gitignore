@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.httr-oauth
+.DS_Store
+.quarto
+*~
+main_cache
+main_files
+main.pdf
+main.tex
+Rplots.pdf

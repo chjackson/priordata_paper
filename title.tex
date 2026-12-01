@@ -1,0 +1,23 @@
+$if(title)$
+\title{$title$$if(thanks)$\thanks{$thanks$}$endif$}
+$endif$
+
+$if(subtitle)$
+\subtitle{$subtitle$}
+$endif$
+
+\author{
+  $for(by-author)$
+    {$by-author.name.literal$}~\\
+    $for(by-author.affiliations)$
+      $it.name$~\\
+      \footnotesize
+      $it.address$~\\
+      $it.country$
+    $endfor$
+    $if(by-author.email)$\href{mailto:$by-author.email$}{$by-author.email$}$endif$
+    \and 
+  $endfor$}
+
+\date{$date$}
+

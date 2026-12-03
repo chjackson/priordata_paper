@@ -41,13 +41,6 @@ editor_options:
   chunk_output_type: console
 ---
 
-<!-- 
-The American Statistician? 
-https://www.tandfonline.com/journals/utas20/about-this-journal#aims-and-scope
-"General" section
-... methodological developments that are both of broad interest to statisticians and generally not highly technical... 
-A typical paper for this journal should be no more than 25 pages, inclusive of the abstract, tables, references, figure captions, footnotes, endnotes. [not figures?]
---> 
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
@@ -135,13 +128,13 @@ common to informally examine outcomes simulated from the prior or
 prior predictive distribution, and revise the prior if needed
 (@gabry2019visualization; @gelman2020bayesian).  More formally, we
 might search for the prior that best fits judgements about the
-outcomes. \emph{[edit down this review if need be:]}
+outcomes. 
 @hartmann2020flexible proposed using optimisation to learn
 the parameters of the prior which minimise the K-L divergence between
 the prior and the elicited distribution, when the elicited
 distribution was expressed as a Dirichlet prior over a discretised
-space of outcomes. Bockting et al [@bockting2024simulation;
-@bockting2025expert] used stochastic gradient descent to fit priors to
+space of outcomes. Bockting et al [-@bockting2024simulation;
+-@bockting2025expert] used stochastic gradient descent to fit priors to
 general elicited information, including very flexible priors defined
 as normalising flows.  @manderson2026translating focused on a Bayesian
 optimisation procedure for a similar task.  In these
@@ -154,8 +147,8 @@ considering secondary objectives such as maximising prior uncertainty,
 but the result is still not guaranteed to be unique.
 
 We resolve this issue of identifiability by expressing the prior
-information as _synthetic data_.  To illustrate the intuition behind
-this in a trivial example, suppose we want to estimate the probability
+information as _synthetic data_.  To illustrate the idea
+in a trivial example, suppose we want to estimate the probability
 $\theta$ of a binary event. We start with a vague prior, $Beta(0,0)$,
 say, and then elicit information about $\theta$ from an expert.  If
 the elicited information is interpreted as a $Beta(y, n-y)$
@@ -196,10 +189,10 @@ analyses that use this method:
 In @sec-theory we explain the formal Bayesian justification behind
 this procedure.  In @sec-simple we illustrate it in the simplest
 models, including cases where the prior data can be deduced
-analytically.  Computation of the prior data in general models is
-described in @sec-computing.  We compare a fast conjugate
-approximation for obtaining the prior data with a slower, exact
-procedure.  In @sec-applications, we present applications to survival
+analytically.  An efficient procedure to compute prior data, 
+based on importance sampling and low-dimensional optimisation,
+is described in @sec-computing.  In @sec-applications, we present 
+applications to survival
 analysis (where the elicited quantity is a probability) and a growth
 model for human height (where the elicited quantity is the expectation
 of a continuous outcome).   We conclude with discussion of extensions
@@ -309,6 +302,8 @@ value will be observed for a particular individual.  This situation is
 illustrated in @fig-dag-pred, supposing that the observable $\phi$ is
 generated from a distribution with parameters $\mu, \sigma$ (e.g. a
 Normal).
+	
+![Directed acyclic graph for an analysis with prior data where we elicit a predictive distribution, so that the prior data $\y$ gives information about a predicted value $\phi$ of an observation from a distribution with parameters $\mu,\sigma$.](figures/dag_pred.pdf){#fig-dag-pred}
 
 In either case, $\x$ does not need to have the same structure or
 distribution as $\y$, just that the parameters of the model generating
@@ -322,8 +317,6 @@ quantities are informed by distinct sources of expert knowledge
 (e.g. observations of different individuals, or elicited distributions
 that are uncorrelated). The corresponding prior datasets $\y$ are then
 conditionally independent given $\btheta$.
-	
-![Directed acyclic graph for an analysis with prior data where we elicit a predictive distribution, so that the prior data $\y$ gives information about a predicted value $\phi$ of an observation from a distribution with parameters $\mu,\sigma$.](figures/dag_pred.pdf){#fig-dag-pred}
 
 To illustrate the principles, we start with situations where
 $p_v(\phi)$ and $p_e(\phi)$ come from the same conjugate family, hence
@@ -671,12 +664,13 @@ As an example of eliciting the expectation of a continuous quantity,
 we consider the non-linear regression model for human height also 
 studied in @manderson2026translating and @hartmann2020flexible. 
 The model (originally from @preece1978new) is 
-$y_m = h(t_m ; \theta) + \epsilon_m$, with $\epsilon_m \sim N(0,\sigma^2)$ and 
+$y(t) = h(t) + \epsilon$, with $\epsilon \sim N(0,\sigma^2)$ and 
 
 $$
-h_1 - \frac{2(h_1 - h_0)}{\exp\{s_0(t_m - \gamma)\} + \exp\{s_1(t_m-\gamma)\}}
+h(t) = h_1 - \frac{2(h_1 - h_0)}{\exp\{s_0(t - \gamma)\} + \exp\{s_1(t-\gamma)\}}
 $$  {#eq-height}
 
+where $y(t)$ is the height in cm at age $t$, 
 $h_1$ is the (asymptotically) fully-grown height, where $h_0$ is the
 height at some age $\gamma$ before reaching $h_1$, $\gamma$ is close
 to (but not equal to) the age of fastest growth, and $s_0,s_1$ are
@@ -701,7 +695,7 @@ $\gamma$ is constrained to be between age 0 and 30 years.
 
 For the uninformed priors $p_v(\btheta)$, we use log-normal$(\log(100),0.7)$
 for $h_1$, log-normal$(0,0.5)$ for $s_0$ and $\delta_s$, U(0,1)
-for $p_h$, and U(0,30)
+for $p_h$, and U(0,20)
 for $\gamma$. Jointly these are designed to cover many more orders of
 magnitude than a plausible range of height, while avoiding
 computational overflow in the prior predictive distribution.
@@ -768,7 +762,7 @@ meanse <- function(pd) {
   sprintf("%s (%s)", round(pd$ybar, 1), round(pd$se, 1))
 }
 tab <- data.frame(
-  age = pdata_ht_conj$age,
+  age = hconsts$height_elic$age,
   elic = meanse(hconsts$height_elic),
   conj = meanse(pdata_ht_conj),
   exact = meanse(pdata_ht_opt)
@@ -849,7 +843,7 @@ expense.
 
 In the previous examples, we supplied elicited information on a probability or expectation, assumed to refer to a homogeneous population, in models without covariates.  In many models, however, parameters $\btheta$ may include covariate effects.   If these effects apply to interpretable parameters (e.g. hazard ratios in @sec-survival, or effects on $h_1$ in @sec-growth) then we could elicit priors for those parameters directly.
 
-If the effects apply to parameters which are not directly interpretable, such as $s_0$ or $s_1$ in the height model, then we might use the "prior data" method to indirectly inform these effects.   This would need observable outcomes to be elicited, either 
+If the effects apply to parameters which are not directly interpretable, such as $s_0$ or $s_1$ in the height model, then the "prior data" method can be used to indirectly inform these effects.   This would need observable outcomes to be elicited, either 
 
 * conditionally on combinations of values for all covariates, or
 
@@ -861,7 +855,8 @@ To use prior data for a standardised outcome, suppose there are subgroups defini
 
 (b) **Continuous outcome**. Instead of an expected outcome $\phi = \mu$ in a homogeneous population, we would elicit an average over the subgroups, $\phi = \sum_g q_g \mu_g$.  We then conceive a prior dataset $(\overline{y},se)$, where $\overline{y}$ is an average of the outcomes in a mixed population observed by the expert.  If the outcome for each individual in this population is generated from a mixture of normals with means $\mu_g$, mixing weights $q_g$, and identical variance $\sigma^2$, then $\overline{y}$ is normally distributed with mean $\sum q_g \mu_g = \sum n_g \mu_g / \sum n_g$ and variance $se^2 = \sigma^2 / \sum n_g$.   $n_g$ can be interpreted as the sample size observed by the expert in subgroup $g$, though we need not specify this given $q_g$ (and the elicited $se$).
 
-Instead of eliciting outcomes by subgroup, we might prefer to elicit a baseline outcome and the effect of a covariate on that outcome.  For example, in a survival model, we may be uncertain about a survival probability, but confident about the effect that a covariate has on this probability.   To construct prior datasets then, most simply we might fit distributions to the elicited baseline and effect, translate these to two covariate-specific distributions, and deduce the prior dataset for each covariate independently.   However this would ignore the dependence between the two covariate-specific distributions, induced by the way they were elicited.   To account for this, we would have to jointly search for the _pair of_ prior datasets which best fitted the information elicited about the baseline and effect together.  With more covariates, the dimension of the required optimisation would increase.
+Instead of eliciting outcomes by subgroup, we might prefer to elicit a baseline outcome and the effect of a covariate on that outcome.  For example, in a survival model, we may be uncertain about a survival probability, but confident about the effect that a covariate has on this probability.   To construct prior datasets then, most simply we might fit distributions to the elicited baseline and effect, translate these to two covariate-specific distributions, and deduce the prior dataset for each covariate independently.   However this would ignore the dependence between the two covariate-specific distributions, induced by the way they were elicited.   To account for this, we would have to jointly search for the _pair of_ prior datasets which best fitted the information elicited about the baseline and effect together.  With more covariates, the dimension of the required optimisation would increase.  TODO. NOTATION, THEORY AND WORKED EXAMPLE FOR THIS, OTHERWISE IT IS DISCUSSION
+
 
 
 ## Discussion 

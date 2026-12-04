@@ -3,8 +3,6 @@ library(tarchetypes)
 
 tar_option_set(packages = c("tidyverse","rstan","posterior","tidybayes","survextrap","priordata","pbbo","ParamHelpers","flexmix","mlrMBO"))
 
-## TODO set up renv to specify versions, eg need survextrap > 1.0.1
-
 tar_source(c(
   "R/survival_example.R",
   "R/height_example.R",

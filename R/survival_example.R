@@ -6,7 +6,7 @@ beta_elic <- list(a=7, b=15)
 elic_surv_summ <- data.frame(time = c(10, 10, 10),
                              probs = c(0.025, 0.5, 0.975)) |>
   dplyr::mutate(quantiles = qbeta(probs, beta_elic$a, beta_elic$b))
-nsim <- 50000
+nsim_sv <- 50000
 
 ## Functions 
 
@@ -57,7 +57,7 @@ make_priorsample_surv <- function(){
   sam <- prior_sample(mspl, 
                       prior_hsd = p_gamma(2, 1), 
                       prior_hscale = p_normal(0, 10), 
-                      smooth_model="random_walk", nsim=nsim)
+                      smooth_model="random_walk", nsim=nsim_sv)
   priorsample_logH10 <- Hsurvmspline(10, sam$alpha, sam$coefs, mspl$knots, log=TRUE)
   fudge01 <- function(x, eps=1e-08){pmin(pmax(x, eps), 1 - eps)}
   fudge01(exp(-exp(priorsample_logH10)))  
@@ -69,13 +69,18 @@ make_pdata_surv_conj <- function(priorsample_surv, beta_elic){
 }
 
 do_priordata_opt <- function(pdata_surv_conj, priorsample_surv){
-  priordata_res <- binomial_opt_greedy(pdata_surv_conj, priorsample_surv, elicited=elic_surv_summ, w = 5)
+  priordata_res <- priordata_opt_binomial(
+    sample_prior = priorsample_surv,
+    elicited = elic_surv_summ,
+    pdata_init = pdata_surv_conj,
+    diag = TRUE
+  )
   priordata_res
 }
 
 make_cdf_elicx <- function(priorsample_surv, priordata_res){
   set.seed(1)
-  cdf <- post_cdf_binomial(priorsample_surv, priordata_res$opt,
+  cdf <- post_cdf_binomial(priorsample_surv, priordata_res,
                            elic_surv_summ$quantiles, mcse = "boot", diag=TRUE)
   cdf_elicx <- elic_surv_summ
   cdf_elicx$fitted <- cdf
@@ -86,49 +91,6 @@ make_cdf_elicx <- function(priorsample_surv, priordata_res){
   stopifnot(attr(cdf_elicx, "khat") < 0.7)
   attr(cdf_elicx, "ess") <- attr(cdf, "psis")$diagnostics$n_eff
   cdf_elicx
-}
-
-plot_results_survival <- function(priordata_res, pdata_surv_conj, cdf_elicx){
-  heatmap <- ggplot(priordata_res$loss, aes(x=y, y=n, fill=loss)) + 
-    geom_tile() + theme(legend.position = "none") + 
-    ggtitle("Loss (darker is lower)") + 
-    theme(plot.title=element_text(size=10),
-          axis.title=element_text(size=10)) +
-    scale_x_continuous(breaks=seq(0,12,by=2))
-  y_opt <- priordata_res$opt
-  resplot <- 
-    priordata_res$cdf |> 
-    left_join(priordata_res$loss, by=c("y","n")) |>
-    mutate(yn=sprintf("y=%s, n=%s, loss=%s", 
-                      y, n, round(loss,2))) |>
-    filter((y==pdata_surv_conj$y & n==pdata_surv_conj$n) | 
-           (y==y_opt$y & n==y_opt$n) | 
-           (y==6 & n==23) |
-           (y==8 & n==23)) |>
-    mutate(yn = factor(yn, levels=levels(factor(yn))[c(2,3,1,4)]))
-  cdf_elicx <- cdf_elicx |>
-    mutate(yn=sprintf("y=%s, n=%s, loss=%s", 
-                      y_opt$y, y_opt$n, round(y_opt$loss,2)),
-           yn = factor(yn, levels(resplot$yn)))
-  
-  ggplot(resplot,
-         aes(x=x, y=cdf, col=yn, group=yn)) + 
-    xlab("10 year survival probability") + 
-    ylab("Cumulative belief distribution") +
-    geom_line(lwd=1.5) + 
-    geom_errorbar(data = cdf_elicx, lwd=1.5, width=0.01, 
-                  aes(x=quantiles, ymin=fitted_lower, ymax=fitted_upper, col=yn),
-                  inherit.aes = FALSE) +
-    geom_point(data = cdf_elicx, aes(x=quantiles, y=probs), 
-               size=1.8, inherit.aes = FALSE, alpha=0.5) +
-    annotation_custom(grob=ggplotGrob(heatmap), 
-                      xmin = 0.6, xmax=1, ymin=0, ymax=0.8) + 
-    guides(colour = guide_legend(position="inside")) +
-    theme(legend.position.inside = c(0,0.95),
-          legend.justification.inside = c(0, 1),
-          legend.background = element_blank(),
-          legend.title = element_blank(),
-          legend.text = element_text(size=10))
 }
 
 
@@ -148,7 +110,7 @@ do_manderson_opt <- function(){
   elic_time <- 10 
 
   prior_predictive_sampler <- function(n, lambda) {
-    prior_hsd <- p_gamma(lambda["hsd_shape"], lambda["hsd_scale"])
+    prior_hsd <- p_gamma(lambda["hsd_shape"], lambda["hsd_rate"])
     prior_hscale <- p_normal(lambda["hscale_mean"], lambda["hscale_sd"])
     psam <- survextrap::prior_sample(mspline=mspl, 
                                      prior_hsd=prior_hsd, 
@@ -161,7 +123,7 @@ do_manderson_opt <- function(){
 
   param_set <- makeParamSet(
     makeNumericParam(id = "hsd_shape", lower = 0.1, upper = 5),
-    makeNumericParam(id = "hsd_scale", lower = 0.1, upper = 10),
+    makeNumericParam(id = "hsd_rate", lower = 0.1, upper = 10),
     makeNumericParam(id = "hscale_mean", lower = -2, upper = 2),
     makeNumericParam(id = "hscale_sd", lower = 0.1, upper = 5)
   )
@@ -184,4 +146,74 @@ do_manderson_opt <- function(){
   mand_opt <- pbbo_res %>%
     get_best_lambda()
   mand_opt
+}
+
+## CDF of 10 year survival implied by the priors derived by the method of
+## Manderson and Goudie, evaluated at the same points as the prior data CDFs
+make_mand_cdf <- function(mand_opt, x = ppoints(100)){
+  psam <- survextrap::prior_sample(mspline = mspl,
+                                   prior_hsd = p_gamma(mand_opt[["hsd_shape"]],
+                                                       mand_opt[["hsd_rate"]]),
+                                   prior_hscale = p_normal(mand_opt[["hscale_mean"]],
+                                                           mand_opt[["hscale_sd"]]),
+                                   smooth_model = "random_walk",
+                                   nsim = nsim_sv)
+  surv10 <- psurvmspline(10, alpha = psam$alpha, coefs = psam$coefs,
+                         knots = mspl$knots, lower.tail = FALSE)
+  data.frame(x = x, cdf = ecdf(surv10)(x))
+}
+
+
+plot_results_survival <- function(priordata_res, pdata_surv_conj, cdf_elicx, mand_cdf){
+  diags <- attr(priordata_res,"diag")
+  heatmap <- ggplot(diags$loss, aes(x=y, y=n, fill=loss)) + 
+    geom_tile() + theme(legend.position = "none") + 
+    ggtitle("Loss (darker is lower)") + 
+    theme(plot.title=element_text(size=10),
+          axis.title=element_text(size=10)) +
+    scale_x_continuous(breaks=seq(0,12,by=2))
+  y_opt <- priordata_res
+  resplot <- 
+    diags$cdf |> 
+    left_join(diags$loss, by=c("y","n")) |>
+    mutate(yn=sprintf("y=%s, n=%s, loss=%s", 
+                      y, n, round(loss,2))) |>
+    filter((y==pdata_surv_conj$y & n==pdata_surv_conj$n) | 
+           (y==y_opt$y & n==y_opt$n) | 
+           (y==6 & n==23) |
+           (y==8 & n==23))
+  pd_levels <- levels(factor(resplot$yn))[c(2,3,1,4)]
+
+  mand_lab <- "Derived priors"
+  all_levels <- c(pd_levels, mand_lab)
+  resplot <- resplot |> mutate(yn = factor(yn, levels=all_levels))
+  mand_cdf <- mand_cdf |> mutate(yn = factor(mand_lab, levels=all_levels))
+  cdf_elicx <- cdf_elicx |>
+    mutate(yn=sprintf("y=%s, n=%s, loss=%s", 
+                      y_opt$y, y_opt$n, round(y_opt$loss,2)),
+           yn = factor(yn, levels=all_levels))
+  cols <- setNames(c(scales::hue_pal()(length(pd_levels)), "black"), all_levels)
+  lwds <- c(rep(1.5, length(pd_levels)), 0.5)
+  
+  ggplot(resplot,
+         aes(x=x, y=cdf, col=yn, group=yn)) + 
+    xlab("10 year survival probability") + 
+    ylab("Cumulative belief distribution") +
+    geom_line(lwd=1.5) + 
+    geom_line(data = mand_cdf, lwd=0.5, alpha=0.5) +
+    geom_errorbar(data = cdf_elicx, lwd=1.5, width=0.01, 
+                  aes(x=quantiles, ymin=fitted_lower, ymax=fitted_upper, col=yn),
+                  inherit.aes = FALSE) +
+    geom_point(data = cdf_elicx, aes(x=quantiles, y=probs), 
+               size=1.8, inherit.aes = FALSE, alpha=0.5) +
+    annotation_custom(grob=ggplotGrob(heatmap), 
+                      xmin = 0.6, xmax=1, ymin=0, ymax=0.72) + 
+    scale_colour_manual(values = cols, breaks = all_levels, drop = FALSE) +
+    guides(colour = guide_legend(position="inside",
+                                 override.aes = list(linewidth = lwds))) +
+    theme(legend.position.inside = c(0,0.95),
+          legend.justification.inside = c(0, 1),
+          legend.background = element_blank(),
+          legend.title = element_blank(),
+          legend.text = element_text(size=10))
 }

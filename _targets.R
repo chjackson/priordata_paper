@@ -14,7 +14,7 @@ tar_source(c(
 list(
 
 ### SURVIVAL EXAMPLE
-  tar_target(consts, list(nsim=nsim)),
+  tar_target(consts, list(nsim_sv=nsim_sv)),
 
 ## Illustration of the background
   tar_target(fig_mspline_example, plot_mspline_example()),
@@ -34,10 +34,13 @@ list(
   tar_target(cdf_elicx, make_cdf_elicx(priorsample_surv, priordata_res)),
 
 ## Illustrate goodness of fit of prior data to elicited info
-  tar_target(fig_results_survival, plot_results_survival(priordata_res, pdata_surv_conj, cdf_elicx)),
+  tar_target(fig_results_survival, plot_results_survival(priordata_res, pdata_surv_conj, cdf_elicx, mand_cdf)),
 
 ## Comparison with Andrew Manderson's method
   tar_target(mand_opt, do_manderson_opt()),
+
+## CDF of 10 year survival under the priors derived by Manderson's method
+  tar_target(mand_cdf, make_mand_cdf(mand_opt)),
 
   
 ### HEIGHT EXAMPLE 
@@ -45,7 +48,7 @@ list(
   tar_target(fig_height_example, plot_height_example()),
 
   ## Elicited dist and its summaries, by age
-  tar_target(hconsts, list(nsim=nsim, height_elic=height_elic)),
+  tar_target(hconsts, list(nsim_ht=nsim_ht, height_elic=height_elic)),
 
   tar_target(height_elic_summ, make_height_elic_summ()),
 
@@ -65,7 +68,7 @@ list(
 ## tar_target(pdata_exact, make_pdata_exact(mbores)),
   tar_target(pdata_ht_opt, make_pdata_ht_opt(pdata_ht_conj, priorsample_ht_age, height_elic_summ)),
 
-#  Inference of height distribution under both conjugate and exact priors, using MCMC
+#  Inference of height distribution under both conjugate and exact priors
   tar_target(cdfs, make_cdfs_all(pdata_ht_conj, pdata_ht_opt, 
     priorsample_ht_age, height_elic_summ)),
 

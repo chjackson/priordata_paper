@@ -126,14 +126,15 @@ implied distribution for $\btheta$ would be hard.
 To check that priors are consistent with beliefs about outcomes, it is
 common to informally examine outcomes simulated from the prior or
 prior predictive distribution, and revise the prior if needed
-(@gabry2019visualization; @gelman2020bayesian).  More formally, we
+[@gabry2019visualization; @gelman2020bayesian].  More formally, we
 might search for the prior that best fits judgements about the
 outcomes. 
 @hartmann2020flexible proposed using optimisation to learn
-the parameters of the prior which minimise the K-L divergence between
+the parameters of the prior which minimise the discrepancy between
 the prior and the elicited distribution, when the elicited
-distribution was expressed as a Dirichlet prior over a discretised
-space of outcomes. Bockting et al [-@bockting2024simulation;
+information is expressed as probabilities on a discretised
+space of outcomes and modelled with a Dirichlet distribution. 
+Bockting et al [-@bockting2024simulation;
 -@bockting2025expert] used stochastic gradient descent to fit priors to
 general elicited information, including very flexible priors defined
 as normalising flows.  @manderson2026translating focused on a Bayesian
@@ -204,7 +205,7 @@ to the method.
 
 In this section, we use the notation $p_K(X)$ to refer to the
 probability distribution of a quantity $X$ under a state of knowledge
-$K$, rather than refering to a specific probability density function.
+$K$, rather than referring to a specific probability density function.
 Similarly we use $p_K(X|Y)$ for the distribution of $X$ conditioned on
 another random variable $Y$.
 
@@ -289,7 +290,7 @@ simple structure and sampling model, with one of the following forms.
    expectation $\phi$ of a continuous quantity, $\y$ is taken to be an
    empirical mean with associated standard error, assumed to come from
    $n$ implicit observations from a Normal distribution with
-   sampling variance $\sigma$ --- we do not need to specify $n$ or
+   sampling variance $\sigma^2$ --- we do not need to specify $n$ or
    $\sigma$, just the standard error $se = \sigma / \sqrt{n}$.
 
 This second form of $\y$ is also applicable when $\phi$ is the
@@ -333,7 +334,7 @@ are explained in @sec-covariates.
 
 #### Conjugate inference for a binary outcome
 
-Recall the example introduced in @sec-intro, where there is a binary outcome with probability $\btheta$.  The vague prior $p_v(\btheta)$ before consulting the expert is $Beta(0,0)$.  The expert then provides information about $\phi=\btheta$ which we interpret as a distribution $p_e(\btheta) \equiv p_e(\phi)$, $\phi \sim Beta(y, n-y)$, and infer that $\y$ takes the form of $\{y;n\}$ with $y$ deaths out of $n$ observations.  Hence, if we have further data $\x = \{x;m\}$ of the same form that we wanted to analyse under a binomial sampling model, we could equivalently do this by either
+Recall the example introduced in @sec-intro, where there is a binary outcome with probability $\btheta$.  The vague prior $p_v(\btheta)$ before consulting the expert is $Beta(0,0)$.  The expert then provides information about $\phi=\btheta$ which we interpret as a distribution $p_e(\btheta) \equiv p_e(\phi)$, $\phi \sim Beta(y, n-y)$, and infer that $\y$ takes the form of $\{y;n\}$ with $y$ events out of $n$ observations.  Hence, if we have further data $\x = \{x;m\}$ of the same form that we wanted to analyse under a binomial sampling model, we could equivalently do this by either
 
 * determining the posterior $p(\btheta | \x, \y)$ given the ``prior data" $\y$, the observed $\x=x$ and the prior $p_v(\btheta) = Beta(0,0)$
 
@@ -341,7 +342,7 @@ Recall the example introduced in @sec-intro, where there is a binary outcome wit
 
 Both methods will give the same $Beta(x+y,m+n-x-y)$ posterior. 
 
-For other choices of vague prior, say $Beta(a_v, b_v)$, suppose the elicited information about $\phi=\btheta$ is interpreted as a $Beta(a_e,b_e)$. The equivalent prior data can then be deduced exactly as $\{y;n\} = \{a_e - a_v ; a_e + b_e - a_v - b_v \}$, as long as $a_e - a_v$ and $a_e + b_e - a_v - b_v$ are integers.  If either is not integer, we might choose the $\{y;n\}$ for which the posterior $p(\theta | \y)$ under the $Beta(a_v, b_v)$ prior matched the elicited quantiles most closely (see @sec-computing). 
+For other choices of vague prior, say $Beta(a_v, b_v)$, suppose the elicited information about $\phi=\btheta$ is interpreted as a $Beta(a_e,b_e)$. The equivalent prior data can then be deduced exactly as $\{y;n\} = \{a_e - a_v ; a_e + b_e - a_v - b_v \}$, as long as $a_e - a_v$ and $a_e + b_e - a_v - b_v$ are integers.  If either is not integer, we might choose the $\{y;n\}$ for which the posterior $p(\btheta | \y)$ under the $Beta(a_v, b_v)$ prior matched the elicited quantiles most closely (see @sec-computing). 
 
 
 #### Conjugate inference for a normal outcome with known variance
@@ -368,7 +369,7 @@ Now suppose we are analysing data $x_1,\ldots,x_m$ using a normal
 model where both the mean $\mu$ and variance $\sigma^2$ are unknown,
 and we have a normal-inverse-gamma prior $p_v(\btheta)$ for
 $\btheta=(\mu,\sigma^2)$ before obtaining expert information, which
-implies a marginal $t$ prior for $\mu$ (@bernardo:smith).  If we then
+implies a marginal $t$ prior for $\mu$ [@bernardo:smith].  If we then
 elicited expert information for $\mu$, we might derive the prior
 dataset to be one which, when used to update the marginal prior, would
 give the elicited distribution as a posterior.
@@ -446,7 +447,7 @@ Temporarily using $p$ and $q$ to denote the posterior and prior density respecti
 this uses the relation $E_p[h(\phi)] = E_q [ w(\phi) h(\phi)
 ]$, where the importance weight $w(\phi) = p(\phi) / q(\phi)$ is the
 normalised likelihood of $\y$, $l(\y | \phi) / \int_\phi l(\y |
-\phi)$.
+\phi) q(\phi)$.
 
 Specifically, we estimate the posterior probability $F(c) = Pr(\phi <
 c)$, by taking $h(\phi) = I(\phi < c)$ and estimating its expectation as
@@ -477,22 +478,21 @@ the effective sample size.
 ### Optimising loss compared to elicited quantities
 
 In part 2(b), if we are given $p_e(\phi)$ in terms of quantiles and
-values of the probability distribution function at these quantiles, we
+values of the cumulative distribution function at these quantiles, we
 define the loss as (similar to @shelfmanual) the mean absolute
-difference between the elicited and proposed probabilities, summed
-over the quantiles:
+difference between the elicited and proposed probabilities:
 
 $$\frac{1}{m}\sum_{i=1}^m | P_{v|\y}(u_i) - P_{e}(u_i) |$$
 
 where $P_{v|\y}(u)$ denotes the CDF $P(\phi < u)$ implied by
 $p_v(\phi|\y)$, and $P_{e}()$ is the elicited CDF.  If $p_e()$ is
-given as a full distribution, then Cramèr-von Mises or similar losses
+given as a full distribution, then Cramér-von Mises or similar losses
 could be used (as in e.g. @manderson2026translating).
 
 Recall that we restrict $\y$ to comprise a binomial count and
 denominator (when $\phi$ is a probability), or the empirical mean and
-sample size for $n$ unspecified samples from a normal distribution with
-variance 1 (when $\phi$ is the expectaton of a continuous outcome).
+standard error for $n$ unspecified samples from a normal distribution
+(when $\phi$ is the expectation of a continuous outcome).
 
 (a) In the Binomial case, we are optimising over a two-dimensional
 discrete space $\y=(y,n)$.  We demonstrate the use of a greedy search
@@ -538,17 +538,17 @@ tar_load(fig_mspline_example)
 fig_mspline_example
 ```
 
-As an example of eliciting a binary outcome, we consider a parametric survival model. To inform health policy decisions it is common to fit parametric survival models to censored survival data from clinical trials, and ``extrapolate" over a longer period by estimating expected lifetime survival. Since data on the longer term are generally weak, it is often proposed to include elicited information (@forsyth2025structured). However this can be challenging because the parameters of all but the simplest models parametric survival models are hard to interpret.
+As an example of eliciting a binary outcome, we consider a parametric survival model. To inform health policy decisions it is common to fit parametric survival models to censored survival data from clinical trials, and ``extrapolate" over a longer period by estimating expected lifetime survival. Since data on the longer term are generally weak, it is often proposed to include elicited information [@forsyth2025structured]. However this can be challenging because the parameters of all but the simplest parametric survival models are hard to interpret.
 
 In a model of this kind (from @jackson2023survextrap), the hazard function $h(t) = \eta \sum_i p_i b_i(t)$ is an M-spline function of time, where $b_i(t)$ are basis functions derived from cubic polynomials and concentrated on different regions of time $i$ defined by knots (illustrated in @fig-mspline-example); $\sum p_i = 1$; and $\eta$ is a scale parameter that describes the typical level of the hazard. The basis coefficients are related via a hierarchical model: $\log(p_i / p_1) = \mu_i + \sigma \epsilon_i$ for $i>1$. The $\mu_i$ are fixed to special values that define a constant hazard function $h(t)$ for $\sigma=0$, and $\sigma$ is a hyperparameter that controls the level of smoothness of the function. 
 
-The uncertain parameters $\btheta$ comprise $\eta,\sigma$ and the $\epsilon_i$.  We suppose that we have chosen knot locations and 10 basis functions (following recommendations from @timmins2025simulation for this class of models) to span the follow-up period of the data $\x$ we propose to analyse, e.g. here, the example dataset of head and neck cancer patients from @jackson2023survextrap. 
+The uncertain parameters $\btheta$ comprise $\eta,\sigma$ and the $\epsilon_i$.  We suppose that we have chosen knot locations and 11 basis functions (following recommendations from @timmins2025simulation for this class of models) to span the follow-up period of the data $\x$ we propose to analyse, including the elicited information.  Here we use the example dataset of colon cancer patients demonstrated in the `survextrap` package [@jackson2023survextrap]. 
 
 Before considering elicited information, suppose we have the following vague priors $p_v()$:
 
 * $\log(\eta) \sim N(0, 10^2)$, covering several orders of magnitude for the hazard.
 
-* $\sigma \sim Gamma(2,1)$, designed to allow the data to inform the level of flexibility, while maintaining computational stability (@timmins2025simulation). 
+* $\sigma \sim Gamma(2,1)$, designed to allow the data to inform the level of flexibility, while maintaining computational stability [@timmins2025simulation].
 
 The ``random effects" $\epsilon_i$ follow a random walk distribution (described in full in @phillippo2025multilevel), so that basis coefficients for adjacent periods of time are expected to be similar.  A sample of 50 survival curves from the prior $p_v(\btheta)$ is shown in @fig-surv-prior-samples, together with the more informative elicited survival at 10 years, showing that $p_v(\btheta)$ is extremely vague.  We then seek to supplement this with more informative elicited judgements about survival, informed by data from a similar population.  Suppose we elicited a Beta(7,15) distribution for the survival probability $\phi$ at 10 years, which has a 95% credible interval of 0.15 to 0.52.
 
@@ -585,11 +585,11 @@ bprior_str <- sprintf(
 y0_str <- sprintf("(%s, %s)", pdata_surv_conj$y, pdata_surv_conj$n)
 ```
 
-Following the procedure in @sec-computing, firstly we determine the initial value $\y_0$. A Beta is fitted by maximum likelihood to a sample of 5000 values from the vague prior for the survival probability $\phi$ implied by $p_v(\phi)$, resulting in a `{r} bprior_str`.  Comparing this with a ``posterior" defined by the elicited Beta(7, 15), by conjugacy (and rounding $y_0,n_0$ to the nearest integer) we deduce $\y_0 = (y_0,n_0)$ to be `{r} y0_str`.
+Following the procedure in @sec-computing, firstly we determine the initial value $\y_0$. A Beta is fitted (by least squares on CDF values) to a sample of 5000 values from the vague prior for the survival probability $\phi$ implied by $p_v(\phi)$, resulting in a `{r} bprior_str`.  Comparing this with a ``posterior" defined by the elicited Beta(7, 15), by conjugacy (and rounding $y_0,n_0$ to the nearest integer) we deduce $\y_0 = (y_0,n_0)$ to be `{r} y0_str`.
 
-```{r,cache=TRUE,results="hide",warning=FALSE}
+```{r,results="hide",warning=FALSE}
 tar_load(priordata_res)
-y_opt <- priordata_res$opt # 8/26
+y_opt <- priordata_res$opt
 opt_str <- sprintf("(%s,%s)", y_opt$y, y_opt$n)
 ```
 
@@ -599,7 +599,7 @@ We suppose we are only given the elicited median and 95% credible interval for 1
 
 ```{r,results="hide"}
 #| label: fig-surv-cdf
-#| fig-cap: Elicited median and 95% credible interval for a 10 year survival probability (black points), and fit of different "prior data" representations of this information.  For the best-fitting prior data, error bars (defined as $\pm$ twice the Monte Carlo standard error) are shown for the CDF values corresponding to the elicited points.  The grid of loss values for different potential prior data pairs is inset.
+#| fig-cap: Elicited median and 95% credible interval for a 10 year survival probability (black points), and fit of different "prior data" representations of this information.  For the best-fitting prior data, error bars (defined as $\pm$ 1.96 times the Monte Carlo standard error) are shown for the CDF values corresponding to the elicited points.  The thin black line is the CDF implied by the priors derived by the method of @manderson2026translating (see text).  The grid of loss values for different potential prior data pairs is inset.
 tar_load(fig_results_survival)
 fig_results_survival
 ```
@@ -611,10 +611,10 @@ tar_load(cdf_elicx)
 cdmed <- cdf_elicx[cdf_elicx$probs == 0.5, ]
 ```
 
-Importance sampling is successful here, with estimate $\hat{k}$ = `{r} round(attr(cdf_elicx, "khat"), 1)` achieving the 0.7 threshold
-(@vehtari2024pareto), and an effective sample size of 
+Importance sampling is successful here, with estimate $\hat{k}$ = `{r} round(attr(cdf_elicx, "khat"), 1)` well below the 0.7 threshold
+[@vehtari2024pareto], and an effective sample size of 
 `{r} round(attr(cdf_elicx, "ess"))` for the posterior summaries, achieved
-from a sample of `{r} consts$nsim` drawn from the prior.  Computation
+from a sample of `{r} consts$nsim_sv` drawn from the prior.  Computation
 of a posterior CDF point here is instant, with a few seconds for a
 bootstrap Monte Carlo standard error, and the optimisation procedure
 also taking only a few seconds.  Under the prior data model, the prior
@@ -628,31 +628,32 @@ comparison were needed.
 
 #### Comparison with "derived priors" approach
 
-```{r, cache=TRUE, results="hide"}
+```{r, results="hide"}
 tar_load(mand_opt)
 gamma_str <- sprintf(
   "Gamma(%s, %s)",
   round(mand_opt["hsd_shape"], 1),
-  round(mand_opt["hsd_scale"], 1)
+  round(mand_opt["hsd_rate"], 1)
 )
-norm_str <- sprintf(
-  "Normal(%s, %s)",
+## I() stops Quarto escaping the "." inside the math as "\."
+norm_str <- I(sprintf(
+  "Normal(%s, $%s^2$)",
   round(mand_opt["hscale_mean"], 1),
   round(mand_opt["hscale_sd"], 1)
-)
+))
 ```
 
 We compare our procedure with the method and software of @manderson2026translating. 
-Instead of fixing $p_v(\btheta)$ to the "vague default" values
+Instead of using the vague prior $p_v(\btheta)$, 
 $\log(\eta) \sim N(0,10^2)$, $\sigma \sim Gamma(2,1)$, we infer 
-distributions $p_v(\btheta):$ $\log(\eta) \sim N(\mu_\eta, \sigma_\eta^2)$, 
+informed priors $p_e(\btheta):$ $\log(\eta) \sim N(\mu_\eta, \sigma_\eta^2)$, 
 $\sigma \sim Gamma(a_\sigma, b_\sigma)$
-for which the implied prior $p_v(\phi)$ for 10 year survival 
+for which the implied prior $p_e(\phi)$ for 10 year survival 
 is closest to the elicited Beta(7,15) distribution. 
-This is done using a combination of a controlled random search and Bayesian optimisation procedure over the space of $\big(\mu_\eta, \log(\sigma_\eta), \log(a_\sigma), \log(b_\sigma)\big)$
+This is done using a combination of a controlled random search and Bayesian optimisation procedure over the space of $\big(\mu_\eta, \sigma_\eta, a_\sigma, b_\sigma\big)$
 and a Cramér–von Mises discrepancy to measure closeness. 
 
-The optimal priors of $\log(\eta) \sim$ `{r} norm_str` and $\sigma \sim$ `{r} gamma_str` produce a CDF for $\phi$ which also fits the elicited points on the Beta distribution perfectly, giving an identically-appearing fit (not shown) to the ``prior data" solution in @fig-surv-cdf.  However, as discussed in  @manderson2026translating, it is challenging to determine whether this solution is unique.  There may be a range of priors which fit the elicited information practically equally well, which would lead to different posteriors given real data $\x$. 
+The optimal priors of $\log(\eta) \sim$ `{r} norm_str` and $\sigma \sim$ `{r} gamma_str` produce a CDF for $\phi$ which also fits the elicited points on the Beta distribution closely, and is practically indistinguishable from the ``prior data" solution (thin black line in @fig-surv-cdf).  However, as discussed in  @manderson2026translating, it is challenging to determine whether this solution is unique.  There may be a range of priors which fit the elicited information practically equally well, which would lead to different posteriors given real data $\x$. 
 
 By contrast, with the prior data method, the posterior given $\x$ is unique given the choice of a vague prior $p_v()$.  The expert's additional knowledge above $p_v()$ is encapsulated in the prior data, and the prior data can be determined confidently.  The choice of $p_v()$ is somewhat arbitrary, but its impact could be determined transparently through sensitivity analysis.
 
@@ -660,8 +661,9 @@ By contrast, with the prior data method, the posterior given $\x$ is unique give
 ### Continuous outcome: nonlinear growth model {#sec-growth}
 
 
-As an example of eliciting the expectation of a continuous quantity, 
-we consider the non-linear regression model for human height also 
+As an example of informing a model for a continuous quantity
+by an elicited predictive distribution, we consider the non-linear regression 
+model for human height also 
 studied in @manderson2026translating and @hartmann2020flexible. 
 The model (originally from @preece1978new) is 
 $y(t) = h(t) + \epsilon$, with $\epsilon \sim N(0,\sigma^2)$ and 
@@ -671,14 +673,13 @@ h(t) = h_1 - \frac{2(h_1 - h_0)}{\exp\{s_0(t - \gamma)\} + \exp\{s_1(t-\gamma)\}
 $$  {#eq-height}
 
 where $y(t)$ is the height in cm at age $t$, 
-$h_1$ is the (asymptotically) fully-grown height, where $h_0$ is the
+$h_1$ is the (asymptotically) fully-grown height, $h_0$ is the
 height at some age $\gamma$ before reaching $h_1$, $\gamma$ is close
 to (but not equal to) the age of fastest growth, and $s_0,s_1$ are
 related to the rates of growth in early childhood and in adolescence.
 An example is shown in @fig-height-example. Thus the parameters do not all have direct practical interpretations.
 We want to elicit background information about the parameters
 indirectly, via eliciting the expected height at different ages.
-
 
 ```{r}
 #| label: fig-height-example
@@ -687,11 +688,10 @@ tar_load(fig_height_example)
 fig_height_example
 ```
 
-
 We enforce constraints on the parameters $0 < h_0 < h_1$ and $s_1 > s_0$ 
 by parameterising in terms of  $\btheta = (h_1, p_h, s_0, \delta_s, \gamma, \sigma)$, 
 with $h_0=h_1 p_h$, $0< p_h < 1$, $s_1 = s_0 + \delta_s$, $\delta_s > 0$.
-$\gamma$ is constrained to be between age 0 and 30 years.
+$\gamma$ is constrained to be between age 0 and 20 years.
 
 For the uninformed priors $p_v(\btheta)$, we use log-normal$(\log(100),0.7)$
 for $h_1$, log-normal$(0,0.5)$ for $s_0$ and $\delta_s$, U(0,1)
@@ -753,19 +753,16 @@ $p_v(\phi)$ is practically flat, covering many orders of magnitude.
 
 ```{r}
 #| label: tbl-height-pdata
-#| tab-cap: Summaries for elicited distribution for height at each age, and corresponding prior data derived using the conjugate and the exact method. 
+#| tab-cap: Summaries for elicited distribution for height at each age, and corresponding prior data derived using the conjugate and optimised method. 
 tar_load(hconsts)
 tar_load(pdata_ht_conj)
 tar_load(pdata_ht_opt)
 tar_load(cdfs)
-meanse <- function(pd) {
-  sprintf("%s (%s)", round(pd$ybar, 1), round(pd$se, 1))
-}
 tab <- data.frame(
   age = hconsts$height_elic$age,
-  elic = meanse(hconsts$height_elic),
-  conj = meanse(pdata_ht_conj),
-  exact = meanse(pdata_ht_opt)
+  elic = sprintf("%s (%s)", round(hconsts$height_elic$mean, 1), round(hconsts$height_elic$sd, 1)),
+  conj = sprintf("%s (%s)", round(pdata_ht_conj$ybar, 1), round(pdata_ht_conj$se, 1)),
+  exact = sprintf("%s (%s)", round(pdata_ht_opt$ybar, 1), round(pdata_ht_opt$se, 1))
 )
 cn <- c(
   "Age",
@@ -807,21 +804,21 @@ illustrated in the contour plots inlaid in each panel of
 matches the elicited CDF points without the slight error
 shown by the conjugate solution.
 
-As with the height example, the importance sampling procedure 
+As with the survival example, the importance sampling procedure 
 is successful, giving $\hat{k}$ values under 0.7 for each age. 
 The procedure is efficient enough to achieve Monte Carlo standard errors 
 for the loss estimates of 
 under 1% (@fig-height-cdf), corresponding to effective sample sizes 
 ranging from
 `{r} round(min(essh))` to `{r} round(max(essh))`
-in the context of a sample of `{r} hconsts$nsim` produced instantly
+in the context of a sample of `{r} hconsts$nsim_ht` produced instantly
 from the prior.
 
 
 ```{r}
 #| label: fig-height-cdf
 #| fig-height: 6
-#| fig-cap: Elicited quantiles for height at five ages, and the fitted belief distribution for this quantity from by the "prior data" method implemented in two different ways.  Loss representing the discrepancy between the elicited and fitted probabilities, and their Monte Carlo standard errors, shown. The inset contour plot illustrates the loss surface over $\overline{y}$ and $\log(se)$
+#| fig-cap: Elicited quantiles for height at five ages, and the fitted belief distribution for this quantity from the "prior data" method implemented in two different ways.  Loss representing the discrepancy between the elicited and fitted probabilities, and their Monte Carlo standard errors, shown. The inset contour plot illustrates the loss surface over $\overline{y}$ and $\log(se)$
 
 tar_load(fig_elic_height)
 fig_elic_height
@@ -830,7 +827,7 @@ fig_elic_height
 #### Height example: conclusions 
 
 For this example, elicited means and standard deviations correspond
-intuitively to to synthetic data consisting of very similar means and
+intuitively to synthetic data consisting of very similar means and
 standard errors (@tbl-height-pdata), as expected given that the prior
 $p_v()$ that excludes this information is very vague.  In this
 situation, the rough conjugate method for deriving the prior data is
@@ -843,7 +840,11 @@ expense.
 
 In the previous examples, we supplied elicited information on a probability or expectation, assumed to refer to a homogeneous population, in models without covariates.  In many models, however, parameters $\btheta$ may include covariate effects.   If these effects apply to interpretable parameters (e.g. hazard ratios in @sec-survival, or effects on $h_1$ in @sec-growth) then we could elicit priors for those parameters directly.
 
-If the effects apply to parameters which are not directly interpretable, such as $s_0$ or $s_1$ in the height model, then the "prior data" method can be used to indirectly inform these effects.   This would need observable outcomes to be elicited, either 
+If the effects apply to parameters which are not directly interpretable, such as $s_0$ or $s_1$ in the height model, then "prior data" can be used to indirectly inform these effects. 
+
+### Eliciting absolute outcomes by subgroup
+
+To use the "prior data" method as described to inform covariate effects, we would need to elicit observable outcomes, either 
 
 * conditionally on combinations of values for all covariates, or
 
@@ -853,10 +854,22 @@ To use prior data for a standardised outcome, suppose there are subgroups defini
 
 (a) **Binary outcome**. Suppose the probability of the outcome in subgroup $g$ is $p_g$.  The quantity $\phi$ we elicit is then the  _average_ outcome probability $\phi = \sum_g q_g p_g$.  We can still conceive the prior data as a Binomial outcome $(y,n)$ with probability $\phi$, noting that this is equivalent to a set of $y$ ones and $n-y$ zeroes, with each individual in this set generated from a mixture of Bernoulli distributions with probabilities $p_g$ and mixing weights $q_g$.
 
-(b) **Continuous outcome**. Instead of an expected outcome $\phi = \mu$ in a homogeneous population, we would elicit an average over the subgroups, $\phi = \sum_g q_g \mu_g$.  We then conceive a prior dataset $(\overline{y},se)$, where $\overline{y}$ is an average of the outcomes in a mixed population observed by the expert.  If the outcome for each individual in this population is generated from a mixture of normals with means $\mu_g$, mixing weights $q_g$, and identical variance $\sigma^2$, then $\overline{y}$ is normally distributed with mean $\sum q_g \mu_g = \sum n_g \mu_g / \sum n_g$ and variance $se^2 = \sigma^2 / \sum n_g$.   $n_g$ can be interpreted as the sample size observed by the expert in subgroup $g$, though we need not specify this given $q_g$ (and the elicited $se$).
+(b) **Continuous outcome**. Instead of an expected outcome $\phi = \mu$ in a homogeneous population, we would elicit an average over the subgroups, $\phi = \sum_g q_g \mu_g$.  We then conceive a prior dataset $(\overline{y},se)$, where $\overline{y}$ is an average of the outcomes in a mixed population observed by the expert, and the outcome for each individual in this population is generated from a mixture of normals.  Under the central limit theorem, $\overline{y}$ can be modelled approximately as a normal with mean $\phi$ (or exactly, as another mixture of normals).  The elicited variance $se^2$ represents both within-subgroup and between-subgroup variability. 
 
-Instead of eliciting outcomes by subgroup, we might prefer to elicit a baseline outcome and the effect of a covariate on that outcome.  For example, in a survival model, we may be uncertain about a survival probability, but confident about the effect that a covariate has on this probability.   To construct prior datasets then, most simply we might fit distributions to the elicited baseline and effect, translate these to two covariate-specific distributions, and deduce the prior dataset for each covariate independently.   However this would ignore the dependence between the two covariate-specific distributions, induced by the way they were elicited.   To account for this, we would have to jointly search for the _pair of_ prior datasets which best fitted the information elicited about the baseline and effect together.  With more covariates, the dimension of the required optimisation would increase.  TODO. NOTATION, THEORY AND WORKED EXAMPLE FOR THIS, OTHERWISE IT IS DISCUSSION
 
+### Eliciting effects on absolute outcomes {#sec-elic-effects}
+
+An extension to the prior data method would be needed if instead of eliciting outcomes by subgroup, we elicited a baseline outcome and the _effect_ of a covariate on that outcome.  We might prefer to do this if we could make a weak judgement about the expected outcome (say, within an order of magnitude), but we were confident that the outcome would not be affected much by the covariate.   In that situation, the elicited distributions for the outcome with and without the covariate would be correlated.   The prior data method as described assumes that elicited distributions for different quantities are independent sources of information. 
+
+To account for the correlation, we would have to define a joint model for the prior datasets.  Suppose the without/with-covariate quantities of interest are $\phi_0, \phi_1$, and we wish to define prior datasets $\y_k = (y_k, n_k), k=0,1$.  We would model $y_0 \sim Bin(n_0, \phi_0)$, $y_1 \sim Bin(n_1, \phi_1)$ where $\phi_0$ and $\phi_1$ are correlated in their joint posterior given $y_0,y_1$.   The computational procedure from @sec-computing might be generalised as follows:
+
+1. generate a sample from $\phi_0, \phi_1$,
+
+2. for a proposed $\y_0,\y_1$, compute a joint loss describing the fit of the posterior of $\phi_0,\phi_1$ given $y_0,y_1$ to the elicited joint distribution,
+
+3. optimise this loss over the space of different $\y_0,\y_1$.
+
+With $p$ covariates, the importance sampling would have to summarise a $p+1$-dimensional (instead of the previous 1-dimensional) posterior, and the optimisation would be over $2(p+1)$ quantities.
 
 
 ## Discussion 
@@ -865,22 +878,22 @@ This paper proposes a conceptually simple method for using elicited or informal 
 
 The "prior data" technique is most useful for models whose parameters cannot be easily interpreted in real-world terms --- as is typical for flexible statistical models designed to fit data well.  Instead of calibrating priors to match judgements about observables, we can directly state our information about those observables, and include it in the model.   Conversely, the method is less useful if the model and its parameters are already designed to represent scientific theories or mechanisms.  @greenland2006bayesian, however, advocated the routine representation of priors as data, as a way to reconcile frequentist and Bayesian statistics, and as an aid to understanding the influence of priors.  Our paper formalises the principles and practice of converting priors to data. 
 
-We note that as part of using prior data, we still have to specify vague priors for hard-to-interpret parameters.  In practice we chose the vaguest possible for which computation was not problematic.  We acknowledge the choice of distribution, parameterisation and scale is still arbitrary, but we see this as a strength of the method, in that it compels an analyst to declare openly that they do not know anything about these parameters beyond the information in the observables.  Sensitivity analysis for uncertain priors is a familiar part of Bayesian analysis, and there are techniques for doing this systematically (@kallioinen2024detecting). 
+We note that as part of using prior data, we still have to specify vague priors for hard-to-interpret parameters.  In practice we chose the vaguest possible for which computation was not problematic.  We acknowledge the choice of distribution, parameterisation and scale is still arbitrary, but we see this as a strength of the method, in that it compels an analyst to declare openly that they do not know anything about these parameters beyond the information in the observables.  Sensitivity analysis for uncertain priors is a familiar part of Bayesian analysis, and there are techniques for doing this systematically [@kallioinen2024detecting]. 
 
-A restriction of the method is that the prior datasets should be conditionally independent of each other and of the observed data, given the parameters.  Ideally, quantities should be elicited using parameterisations that correspond to independent sources of knowledge.   In the height example, our elicited distributions for height at 5 ages were analogous to observations from 5 sets of people, each set of a different common age.  A more realistic model for acquisition of knowledge would imagine observing some individuals at multiple ages, which would result in a correlated distribution.  The techniques might be extended to handle more complex prior data structures and correlated quantities, however, expert elicitation of multiple, correlated quantities is well known to be difficult (@o2006uncertain).
+A restriction of the method as currently implemented is that the prior datasets should be conditionally independent of each other and of the observed data, given the parameters, though we described a potential extension in @sec-elic-effects.  For greatest convenience, quantities should be elicited using parameterisations that correspond to independent sources of knowledge.   In the height example, our elicited distributions for height at 5 ages were analogous to observations from 5 sets of people, each set of a different common age.  A more realistic model for acquisition of knowledge would imagine observing some individuals at multiple ages, which would result in a correlated distribution.  The techniques might be extended to handle more complex prior data structures and correlated quantities, however, expert elicitation of multiple, correlated quantities is well known to be difficult [@o2006uncertain].
 
-More broadly, a limitation of any analysis that uses elicited information is the quality of that information.  Rather than relying on formal elicitation, however, we envisage that "prior data" might also be used as a source of "weakly informative" prior information for parameters whose plausible values we are unsure of: instead of putting the prior on the parameter, we would put a prior on a observable (whose plausible values we know), and convert that to prior data.
+More broadly, a limitation of any analysis that uses elicited information is the quality of that information.  Rather than relying on formal elicitation, however, we envisage that "prior data" might also be used as a source of "weakly informative" prior information for parameters whose plausible values we are unsure of: instead of putting the prior on the parameter, we would put a prior on an observable (whose plausible values we know), and convert that to prior data.
 
-Computation is generally simple. We avoid the problems of non-identifiability that previous optimisation procedures for calibrating priors were prone to.  The prior data can be deduced roughly from the elicited information and a sample from the initial prior by an easy conjugate approximation, or more precisely by a numerical procedure based on importance sampling and optimisation.   These procedures are cheap as long as a sample from the prior can be generated cheaply, which may not hold when the quantities of interest are very complex functions of the parameters.   We note that an expert's "true" belief distribution is unknowable in general, and our approach is similar in principle to the familiar task in elicitation of fitting a distribution to elicited summaries (@shelfmanual).
+Computation is generally simple. We avoid the problems of non-identifiability that previous optimisation procedures for calibrating priors were prone to.  The prior data can be deduced roughly from the elicited information and a sample from the initial prior by an easy conjugate approximation, or more precisely by a numerical procedure based on importance sampling and optimisation.   These procedures are cheap as long as a sample from the prior can be generated cheaply, which may not hold when the quantities of interest are very complex functions of the parameters.   We note that an expert's "true" belief distribution is unknowable in general, and our approach is similar in principle to the familiar task in elicitation of fitting a distribution to elicited summaries [@shelfmanual].
 
-Priors in Bayesian models can serve different purposes, e.g. as a way of specifying relevant background information, or for stabilising computation (@gelman2020bayesian).  Either way, we hope that the use of "prior data" can be a helpful addition to the Bayesian toolkit. 
+Priors in Bayesian models can serve different purposes, e.g. as a way of specifying relevant background information, or for stabilising computation [@gelman2020bayesian].  Either way, we hope that the use of "prior data" can be a helpful addition to the Bayesian toolkit. 
 
 An R package `priordata`, implementing the procedures to derive the prior data, is provided at <https://chjackson.github.io/priordata>, with full documentation and worked examples.   Code based on this package to fully reproduce the analyses in this paper is provided at <https://github.com/chjackson/priordata_paper>.
 
 
 ### Acknowledgements
 
-CJ was supported by the MRC, programme grant code MC_UU_00040/4.  ROB'S FUNDING?  The authors thank David Pascall and Craig Dunipace for helpful conversations.
+CJ was supported by the MRC, programme grant code MC_UU_00040/4.  ROB'S FUNDING?  The authors are grateful to David Pascall and Craig Dunipace for helpful conversations.
 
 
 

@@ -1,10 +1,10 @@
 ## Constants
 
-nsim <- 50000
+nsim_ht <- 50000
 height_elic <- data.frame(age = c(2, 8, 13, 18, 30),
-                          ybar = c(88, 130, 160, 172, 172),
-                          se = c(3.5, 5.5, 8, 9.5, 5)) |>
-  dplyr::mutate(lower=ybar-1.96*se, upper=ybar+1.96*se)
+                          mean = c(88, 130, 160, 172, 172),
+                          sd = c(3.5, 5.5, 8, 9.5, 5)) |>
+  dplyr::mutate(lower=mean-1.96*sd, upper=mean+1.96*sd)
 
 height_priors <- c(ms0=0, ss0=0.5,
                     mds=0, sds=0.5,
@@ -38,23 +38,13 @@ make_height_elic_summ <- function(){
   nage <- nrow(height_elic)
   height_elic_summ <- height_elic[rep(1:nage, each=3),] |>
     mutate(probs = rep(probs, nage)) |>
-    mutate(quantiles = qnorm(probs, ybar, se)) |>
+    mutate(quantiles = qnorm(probs, mean, sd)) |>
     select(age, probs, quantiles)
   height_elic_summ
 }
 
 make_priorsample_ht_age <- function(){
-
-  height_prior_sample(n = nsim, priors = height_priors, age=0:30)
-
-  ## standat_priorpred <- priordata:::height_standat(obsdata=NULL, pdata=NULL,
-  ##                                                 age_pred = 0:30)
-  ## set.seed(1)
-  ## sampp <- rstan::sampling(priordata:::stanmodels$height, data=standat_priorpred, chains=1, iter=nsim, refresh=0)
-  ## priorsample_ht_age <- as_draws(sampp) |> 
-  ##   tidybayes::gather_draws(height_pred[age]) |> 
-  ##   mutate(age = (0:30)[age])
-  ## priorsample_ht_age
+  height_prior_sample(n = nsim_ht, priors = height_priors, age=0:30, dist="mean")
 }
 
 plot_height_vague_priors <- function(priorsample_ht_age){
@@ -77,7 +67,7 @@ plot_height_vague_priors <- function(priorsample_ht_age){
   scale_y_continuous(limits = c(50, 200), oob = scales::squish,
                      breaks = brks, labels = labs) + 
     xlab("Age (years)") + ylab("Height (cm)") +
-    geom_pointrange(aes(x=age, y=ybar, ymin=lower, ymax=upper),
+    geom_pointrange(aes(x=age, y=mean, ymin=lower, ymax=upper),
                     data=height_elic,
                     col="blue", size=0.4, lwd=1, 
                     inherit.aes = FALSE)
@@ -89,7 +79,7 @@ make_pdata_ht_conj <- function(priorsample_ht_age){
   for (i in seq_along(height_elic$age)){
     agei <- height_elic$age[i]
     sample_prior <- priorsample_ht_age |> filter(age==agei) |> pull(height)
-    cpost  <- as.list(height_elic |> filter(age==agei) |> select(ybar, se))
+    cpost  <- as.list(height_elic |> filter(age==agei) |> select(mean, sd))
     pdata_ht_conj <- rbind(pdata_ht_conj, 
                           priordata_conjugate_normal(sample_prior, cpost))
   }
@@ -105,8 +95,9 @@ make_pdata_ht_opt <- function(pdata_ht_conj, priorsample_ht_age, height_elic_sum
     pdata <- pdata_ht_conj |> filter(age == agei)
     sample_prior <- priorsample_ht_age |> filter(age == agei) |> pull(height)
     elicited <- height_elic_summ |> filter(age == agei)
-    nopt <- normal_opt(pdata, sample_prior, elicited,
-                       optim_control = list(trace = 1, REPORT = 1))
+    nopt <- priordata_opt_normal(sample_prior, elicited,
+                                 pdata_init = pdata, 
+                                 optim_control = list(trace = 1, REPORT = 1))
     pdata_opt <- rbind(pdata_opt, cbind(age = agei, nopt))
   }
 
@@ -125,8 +116,8 @@ make_cdfs <- function(pdata, priorsample_ht_age, height_elic_summ, seed=1){
     pdatai <- pdata |> filter(age==agei)
     elicited <- height_elic_summ |>  filter(age==agei)
     sample_prior <- priorsample_ht_age |> filter(age==agei) |> pull(height)
-    x[,i] <- seq(height_elic$ybar[i] - 3*height_elic$se[i],
-                 height_elic$ybar[i] + 3*height_elic$se[i], length=nx)
+    x[,i] <- seq(height_elic$mean[i] - 3*height_elic$sd[i],
+                 height_elic$mean[i] + 3*height_elic$sd[i], length=nx)
 
     cdfs[,i] <- post_cdf_normal(sample_prior, pdatai, x[,i])
     lcn <- loss_cdf_normal(pdatai, sample_prior, elicited, mcse="boot", diag=TRUE)

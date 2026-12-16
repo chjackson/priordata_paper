@@ -67,7 +67,7 @@ fig_elic_height|stem|cbeb3f41599035e4|a2af66e0af5ea0f8|705c8950c29e037d|-1082572
 fig_results_survival|stem|ddbf0c399e923c65|716905f0380b7698|efe90bb7828da7dd|1650868936||t20791.6221368521s|s6947781b|6947781|rds|local|vector|||0.344||
 mspl|object|9a8438c4eda28950
 nsim_sv|object|c6a24290a54fde33
-.Random.seed|object|8f696b9fa48a89df
+.Random.seed|object|29582af3b1038a49
 height_elic|object|607babc3b2c6935f
 beta_elic|object|f1014bf69093197a
 elic_surv_summ|object|ddcddd5533050ccf
@@ -75,6 +75,8 @@ plot_mspline_example|function|3e218fca9a1879e3
 plot_loss_inset|function|5f8971cff29bd39b
 height_priors|object|54e9f163ad8e8d01
 make_pdata_surv_conj|function|7c310267306de8da
+w|object|528f3a810479a461
+y_opt|object|08d5f59e833de599
 nsim_ht|object|c6a24290a54fde33
 plot_results_survival|function|838c60a787d7bc2b
 build_tikz|function|d356b6d998b36dab
@@ -95,4 +97,4 @@ make_cdf_elicx|function|4e90af3a1d5c5f30
 plot_elic_height|function|5287d3e93d11b5c5
 make_priorsample_ht_age|function|2bef0f511653654e
 make_cdfs_all|function|436fb4e352fa85e9
-manuscript|stem|cbe3313ef2753ac7|399fea0c76feaafb|4046044d9b3db48d|-1793997187|main.pdf*main_files*main.qmd|t20791.6326115123s|s1050381b|1050381|file|local|vector|||67.485||
+manuscript|stem|5de8ff374e9e508e|399fea0c76feaafb|4046044d9b3db48d|-1793997187|main.pdf*main_files*main.qmd|t20803.7332866463s|s1055061b|1055061|file|local|vector|||212.265|package ‘quarto’ was built under R version 4.6.2|
